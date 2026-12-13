@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window background matches the Compose theme to avoid a white flash at launch. -->
+    <style name="Theme.Pesa" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/pesa_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

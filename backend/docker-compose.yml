@@ -1,0 +1,31 @@
+# Local/self-hosted stack. TLS termination (reverse proxy) is added in Phase 5.
+# Copy .env.example to .env and fill in the two required secrets first.
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: pesa
+      POSTGRES_DB: pesa
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pesa -d pesa"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    environment:
+      PESA_ENVIRONMENT: production
+      PESA_DATABASE_URL: postgresql+psycopg://pesa:${POSTGRES_PASSWORD}@db:5432/pesa
+      PESA_SECRET_KEY: ${PESA_SECRET_KEY:?set PESA_SECRET_KEY in .env (32+ chars)}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+
+volumes:
+  pgdata:

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Simple emerald up-arrow inside the adaptive-icon safe zone. -->
+    <path
+        android:fillColor="@color/pesa_emerald"
+        android:pathData="M54,30L74,54L62,54L62,78L46,78L46,54L34,54Z" />
+</vector>

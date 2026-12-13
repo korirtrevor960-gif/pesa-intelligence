@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pesa Intelligence</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_transactions">Transactions</string>
+    <string name="nav_analytics">Analytics</string>
+    <string name="nav_budgets">Budgets</string>
+    <string name="nav_settings">Settings</string>
+
+    <string name="body_home">Your balance, income, spending and insights will appear here once transactions are being recorded.</string>
+    <string name="body_transactions">Search, filter and review every M-Pesa and cash transaction here.</string>
+    <string name="body_analytics">Spending and income charts, trends, merchants and recipients.</string>
+    <string name="body_budgets">Weekly and monthly budgets and savings goals.</string>
+    <string name="body_settings">SMS permission, webhooks, privacy, backup and diagnostics.</string>
+
+    <string name="phase_2">Not built yet: arrives in Phase 2</string>
+    <string name="phase_3">Not built yet: arrives in Phase 3</string>
+    <string name="phase_6">Not built yet: arrives in Phase 6</string>
+</resources>
