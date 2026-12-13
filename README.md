@@ -2,12 +2,12 @@
 
 Offline-first, privacy-conscious Kenyan personal finance app that reads M-Pesa SMS notifications, stores everything locally, optionally forwards selected transaction data to webhooks you configure, and optionally syncs with a backend you host yourself.
 
-**Status: Phase 1 (foundation) in progress.** Nothing below Phase 1 is implemented yet.
+**Status: Phase 2a (SMS parser) done; Phase 2b (receiver and permissions) next.**
 
 | Phase | Scope | State |
 |---|---|---|
-| 1 | Repo, Android shell (5 tabs), core money/time/model types, backend skeleton, CI | Code written; awaiting first CI run |
-| 2 | SMS receiver, permissions, parser + fixtures | Not started |
+| 1 | Repo, Android shell (5 tabs), core money/time/model types, backend skeleton, CI | Done; CI green |
+| 2 | SMS receiver, permissions, parser + fixtures | Parser, dedup and fixtures done (2a); receiver, permission screen and storage next (2b) |
 | 3 | Room database, dashboard, ledger, categories, analytics | Not started |
 | 4 | Webhook forwarding engine | Not started |
 | 5 | Backend API, auth, sync | Not started |

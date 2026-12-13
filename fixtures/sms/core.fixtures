@@ -1,0 +1,399 @@
+# ---------- money received ----------
+id: received-basic
+sender: MPESA
+received: 2026-12-13T12:58:00Z
+body: SLA1B2C3D4 Confirmed.You have received Ksh1,500.00 from JOHN KAMAU 0712000111 on 13/12/26 at 3:58 PM  New M-PESA balance is Ksh3,200.50. Transaction cost, Ksh0.00.
+expect.result: PARSED
+expect.rule: received.v1
+expect.type: MONEY_RECEIVED
+expect.direction: IN
+expect.reference: SLA1B2C3D4
+expect.amount: 1500.00
+expect.occurredAt: 2026-12-13T15:58:00+03:00
+expect.counterpartyName: JOHN KAMAU
+expect.counterpartyPhone: 0712000111
+expect.fee: 0.00
+expect.balance: 3200.50
+expect.confidence: HIGH
+---
+id: received-international-phone-format
+sender: MPESA
+received: 2026-12-13T12:58:00Z
+body: SLA1B2C3D5 Confirmed. You have received Ksh20.50 from MARY WANJIKU +254722000222 on 3/1/27 at 12:05 AM. New M-PESA balance is Ksh100.00.
+expect.result: PARSED
+expect.rule: received.v1
+expect.type: MONEY_RECEIVED
+expect.direction: IN
+expect.reference: SLA1B2C3D5
+expect.amount: 20.50
+expect.occurredAt: 2027-01-03T00:05:00+03:00
+expect.counterpartyName: MARY WANJIKU
+expect.counterpartyPhone: 0722000222
+expect.balance: 100.00
+expect.confidence: HIGH
+---
+id: received-no-phone-business
+sender: MPESA
+received: 2026-12-13T12:58:00Z
+body: SLA1B2C3D6 Confirmed.You have received Ksh10,000.00 from SAMPLE SACCO LTD on 1/12/26 at 11:30 AM. New M-PESA balance is Ksh12,000.00. Transaction cost, Ksh0.00.
+expect.result: PARSED
+expect.rule: received.noPhone.v1
+expect.type: MONEY_RECEIVED
+expect.direction: IN
+expect.reference: SLA1B2C3D6
+expect.amount: 10000.00
+expect.occurredAt: 2026-12-01T11:30:00+03:00
+expect.counterpartyName: SAMPLE SACCO LTD
+expect.fee: 0.00
+expect.balance: 12000.00
+expect.confidence: HIGH
+---
+id: received-from-bank
+sender: MPESA
+received: 2026-12-13T12:58:00Z
+body: SLA1B2C3D7 Confirmed.You have received Ksh5,000.00 from Sample Bank on 13/12/26 at 9:05 AM. New M-PESA balance is Ksh8,000.00.
+expect.result: PARSED
+expect.rule: bank.in.v1
+expect.type: BANK_TRANSFER
+expect.direction: IN
+expect.reference: SLA1B2C3D7
+expect.amount: 5000.00
+expect.occurredAt: 2026-12-13T09:05:00+03:00
+expect.counterpartyName: Sample Bank
+expect.balance: 8000.00
+expect.confidence: HIGH
+# ---------- send money ----------
+---
+id: send-registered
+sender: MPESA
+received: 2026-12-13T13:10:00Z
+body: SLB1B2C3D4 Confirmed. Ksh1,500.00 sent to MARY WANJIKU 0722000222 on 13/12/26 at 4:10 PM. New M-PESA balance is Ksh1,700.50. Transaction cost, Ksh23.00. Amount you can transact within the day is 498,500.00.
+expect.result: PARSED
+expect.rule: send.registered.v1
+expect.type: SEND_MONEY_REGISTERED
+expect.direction: OUT
+expect.reference: SLB1B2C3D4
+expect.amount: 1500.00
+expect.occurredAt: 2026-12-13T16:10:00+03:00
+expect.counterpartyName: MARY WANJIKU
+expect.counterpartyPhone: 0722000222
+expect.fee: 23.00
+expect.balance: 1700.50
+expect.confidence: HIGH
+---
+id: send-unregistered
+sender: MPESA
+received: 2026-12-13T13:10:00Z
+body: SLB1B2C3D5 Confirmed. Ksh1,000.00 sent to 0733000333 on 13/12/26 at 4:20 PM. New M-PESA balance is Ksh700.50. Transaction cost, Ksh28.00.
+expect.result: PARSED
+expect.rule: send.unregistered.v1
+expect.type: SEND_MONEY_UNREGISTERED
+expect.direction: OUT
+expect.reference: SLB1B2C3D5
+expect.amount: 1000.00
+expect.occurredAt: 2026-12-13T16:20:00+03:00
+expect.counterpartyPhone: 0733000333
+expect.fee: 28.00
+expect.balance: 700.50
+expect.confidence: HIGH
+# ---------- merchants ----------
+---
+id: buy-goods
+sender: MPESA
+received: 2026-12-13T10:15:00Z
+body: SLC1B2C3D4 Confirmed. Ksh500.00 paid to SAMPLE SUPERMARKET. on 13/12/26 at 1:15 PM.New M-PESA balance is Ksh2,000.00. Transaction cost, Ksh0.00.
+expect.result: PARSED
+expect.rule: buygoods.v1
+expect.type: BUY_GOODS
+expect.direction: OUT
+expect.reference: SLC1B2C3D4
+expect.amount: 500.00
+expect.occurredAt: 2026-12-13T13:15:00+03:00
+expect.merchantName: SAMPLE SUPERMARKET
+expect.fee: 0.00
+expect.balance: 2000.00
+expect.confidence: HIGH
+---
+id: paybill
+sender: MPESA
+received: 2026-12-12T05:00:00Z
+body: SLC1B2C3D5 Confirmed. Ksh2,000.00 sent to SAMPLE POWER for account 12345678 on 12/12/26 at 8:00 AM New M-PESA balance is Ksh4,500.00. Transaction cost, Ksh0.00.
+expect.result: PARSED
+expect.rule: paybill.v1
+expect.type: PAYBILL
+expect.direction: OUT
+expect.reference: SLC1B2C3D5
+expect.amount: 2000.00
+expect.occurredAt: 2026-12-12T08:00:00+03:00
+expect.merchantName: SAMPLE POWER
+expect.accountRef: 12345678
+expect.fee: 0.00
+expect.balance: 4500.00
+expect.confidence: HIGH
+---
+id: bank-out
+sender: MPESA
+received: 2026-12-12T05:00:00Z
+body: SLC1B2C3D6 Confirmed. Ksh5,000.00 sent to Sample Bank for account 0012345 on 12/12/26 at 9:00 AM New M-PESA balance is Ksh1,000.00. Transaction cost, Ksh0.00.
+expect.result: PARSED
+expect.rule: bank.out.v1
+expect.type: BANK_TRANSFER
+expect.direction: OUT
+expect.reference: SLC1B2C3D6
+expect.amount: 5000.00
+expect.occurredAt: 2026-12-12T09:00:00+03:00
+expect.merchantName: Sample Bank
+expect.accountRef: 0012345
+expect.fee: 0.00
+expect.balance: 1000.00
+expect.confidence: HIGH
+# ---------- airtime ----------
+---
+id: airtime-own
+sender: MPESA
+received: 2026-12-13T04:30:00Z
+body: SLD1B2C3D4 confirmed.You bought Ksh100.00 of airtime on 13/12/26 at 7:30 AM.New M-PESA balance is Ksh1,900.00. Transaction cost, Ksh0.00.
+expect.result: PARSED
+expect.rule: airtime.v1
+expect.type: AIRTIME
+expect.direction: OUT
+expect.reference: SLD1B2C3D4
+expect.amount: 100.00
+expect.occurredAt: 2026-12-13T07:30:00+03:00
+expect.fee: 0.00
+expect.balance: 1900.00
+expect.confidence: HIGH
+---
+id: airtime-other-number
+sender: MPESA
+received: 2026-12-13T04:30:00Z
+body: SLD1B2C3D5 Confirmed. You bought Ksh50.00 of airtime for 0744000444 on 13/12/26 at 7:45 AM. New M-PESA balance is Ksh1,850.00. Transaction cost, Ksh0.00.
+expect.result: PARSED
+expect.rule: airtime.v1
+expect.type: AIRTIME
+expect.direction: OUT
+expect.reference: SLD1B2C3D5
+expect.amount: 50.00
+expect.occurredAt: 2026-12-13T07:45:00+03:00
+expect.counterpartyPhone: 0744000444
+expect.fee: 0.00
+expect.balance: 1850.00
+expect.confidence: HIGH
+# ---------- agents and ATMs ----------
+---
+id: withdraw-agent
+sender: MPESA
+received: 2026-12-13T12:58:00Z
+body: SLE1B2C3D4 Confirmed.on 13/12/26 at 3:58 PM Withdraw Ksh1,000.00 from 123456 - SAMPLE AGENT New M-PESA balance is Ksh500.00. Transaction cost, Ksh28.00.
+expect.result: PARSED
+expect.rule: withdraw.agent.v1
+expect.type: AGENT_WITHDRAWAL
+expect.direction: OUT
+expect.reference: SLE1B2C3D4
+expect.amount: 1000.00
+expect.occurredAt: 2026-12-13T15:58:00+03:00
+expect.counterpartyName: SAMPLE AGENT
+expect.accountRef: 123456
+expect.fee: 28.00
+expect.balance: 500.00
+expect.confidence: HIGH
+---
+id: withdraw-atm
+sender: MPESA
+received: 2026-12-13T12:58:00Z
+body: SLE1B2C3D5 Confirmed.on 13/12/26 at 6:20 PM Withdraw Ksh2,000.00 from 654321 - SAMPLE BANK ATM NAIROBI New M-PESA balance is Ksh900.00. Transaction cost, Ksh33.00.
+expect.result: PARSED
+expect.rule: withdraw.atm.v1
+expect.type: ATM_WITHDRAWAL
+expect.direction: OUT
+expect.reference: SLE1B2C3D5
+expect.amount: 2000.00
+expect.occurredAt: 2026-12-13T18:20:00+03:00
+expect.counterpartyName: SAMPLE BANK ATM NAIROBI
+expect.accountRef: 654321
+expect.fee: 33.00
+expect.balance: 900.00
+expect.confidence: HIGH
+---
+# UNVERIFIED FORMAT: replace with a real redacted sample when available.
+id: deposit-agent-unverified
+sender: MPESA
+received: 2026-12-13T12:58:00Z
+body: SLE1B2C3D6 Confirmed.on 13/12/26 at 2:00 PM Ksh3,000.00 deposited to your M-PESA account by SAMPLE AGENT New M-PESA balance is Ksh3,900.00.
+expect.result: PARSED
+expect.rule: deposit.agent.v1
+expect.type: AGENT_DEPOSIT
+expect.direction: IN
+expect.reference: SLE1B2C3D6
+expect.amount: 3000.00
+expect.occurredAt: 2026-12-13T14:00:00+03:00
+expect.counterpartyName: SAMPLE AGENT
+expect.balance: 3900.00
+expect.confidence: HIGH
+# ---------- Fuliza ----------
+---
+id: fuliza-borrow
+sender: MPESA
+received: 2026-12-13T12:58:00Z
+body: SLF1B2C3D4 Confirmed. Fuliza M-PESA amount is Ksh200.00. Interest charged Ksh2.00. Total Fuliza M-PESA outstanding amount is Ksh202.00 due on 13/01/27. M-PESA balance is Ksh0.00 . Transaction cost, Ksh0.00.
+expect.result: PARSED
+expect.rule: fuliza.borrow.v1
+expect.type: FULIZA_BORROW
+expect.direction: IN
+expect.reference: SLF1B2C3D4
+expect.amount: 200.00
+expect.fee: 0.00
+expect.fulizaAmount: 200.00
+expect.fulizaOutstanding: 202.00
+expect.balance: 0.00
+expect.confidence: MEDIUM
+---
+id: fuliza-repay-partial
+sender: MPESA
+received: 2026-12-14T12:58:00Z
+body: SLF1B2C3D5 Confirmed. Ksh100.00 from your M-PESA has been used to partially pay your outstanding Fuliza M-PESA. Available Fuliza M-PESA limit is Ksh900.00. M-PESA balance is Ksh0.00.
+expect.result: PARSED
+expect.rule: fuliza.repay.v1
+expect.type: FULIZA_REPAYMENT
+expect.direction: OUT
+expect.reference: SLF1B2C3D5
+expect.amount: 100.00
+expect.fulizaAmount: 100.00
+expect.balance: 0.00
+expect.confidence: MEDIUM
+---
+id: fuliza-repay-full
+sender: MPESA
+received: 2026-12-15T12:58:00Z
+body: SLF1B2C3D6 Confirmed. Ksh102.00 from your M-PESA has been used to fully pay your outstanding Fuliza M-PESA. Available Fuliza M-PESA limit is Ksh1,000.00. M-PESA balance is Ksh400.00.
+expect.result: PARSED
+expect.rule: fuliza.repay.v1
+expect.type: FULIZA_REPAYMENT
+expect.direction: OUT
+expect.reference: SLF1B2C3D6
+expect.amount: 102.00
+expect.fulizaAmount: 102.00
+expect.balance: 400.00
+expect.confidence: MEDIUM
+# ---------- reversal ----------
+---
+id: reversal
+sender: MPESA
+received: 2026-12-13T14:00:00Z
+body: SLG1B2C3D4 Confirmed. Reversal of transaction SLB1B2C3D4 has been successfully reversed on 13/12/26 at 5:00 PM and Ksh1,500.00 is credited to your M-PESA account. New M-PESA balance is Ksh3,200.50.
+expect.result: PARSED
+expect.rule: reversal.v1
+expect.type: REVERSAL
+expect.direction: IN
+expect.reference: SLG1B2C3D4
+expect.amount: 1500.00
+expect.occurredAt: 2026-12-13T17:00:00+03:00
+expect.originalReference: SLB1B2C3D4
+expect.balance: 3200.50
+expect.confidence: HIGH
+# ---------- robustness ----------
+---
+id: sender-case-insensitive
+sender: Mpesa
+received: 2026-12-13T12:58:00Z
+body: SLH1B2C3D4 Confirmed.You have received Ksh1.00 from TEST PERSON 0712000999 on 13/12/26 at 3:58 PM New M-PESA balance is Ksh1.00.
+expect.result: PARSED
+expect.rule: received.v1
+expect.type: MONEY_RECEIVED
+expect.direction: IN
+expect.reference: SLH1B2C3D4
+expect.amount: 1.00
+expect.occurredAt: 2026-12-13T15:58:00+03:00
+expect.counterpartyName: TEST PERSON
+expect.counterpartyPhone: 0712000999
+expect.balance: 1.00
+expect.confidence: HIGH
+---
+id: multiline-body
+sender: MPESA
+received: 2026-12-13T12:58:00Z
+body: SLH1B2C3D5 Confirmed.\nKsh500.00 paid to SAMPLE KIOSK. on 13/12/26 at 1:15 PM.\nNew M-PESA balance is Ksh2,000.00.\nTransaction cost, Ksh0.00.
+expect.result: PARSED
+expect.rule: buygoods.v1
+expect.type: BUY_GOODS
+expect.direction: OUT
+expect.reference: SLH1B2C3D5
+expect.amount: 500.00
+expect.occurredAt: 2026-12-13T13:15:00+03:00
+expect.merchantName: SAMPLE KIOSK
+expect.fee: 0.00
+expect.balance: 2000.00
+expect.confidence: HIGH
+---
+id: noon-is-twelve-pm
+sender: MPESA
+received: 2026-12-13T09:00:00Z
+body: SLH1B2C3D6 Confirmed. Ksh50.00 paid to SAMPLE KIOSK. on 13/12/26 at 12:00 PM.New M-PESA balance is Ksh10.00.
+expect.result: PARSED
+expect.rule: buygoods.v1
+expect.type: BUY_GOODS
+expect.direction: OUT
+expect.reference: SLH1B2C3D6
+expect.amount: 50.00
+expect.occurredAt: 2026-12-13T12:00:00+03:00
+expect.merchantName: SAMPLE KIOSK
+expect.balance: 10.00
+expect.confidence: HIGH
+---
+id: impossible-date-is-not-invented
+sender: MPESA
+received: 2026-12-13T12:58:00Z
+body: SLH1B2C3D7 Confirmed. Ksh50.00 paid to SAMPLE KIOSK. on 13/13/26 at 12:00 PM.New M-PESA balance is Ksh10.00.
+expect.result: PARSED
+expect.rule: buygoods.v1
+expect.type: BUY_GOODS
+expect.direction: OUT
+expect.reference: SLH1B2C3D7
+expect.amount: 50.00
+expect.merchantName: SAMPLE KIOSK
+expect.balance: 10.00
+expect.confidence: MEDIUM
+---
+id: missing-balance-and-fee
+sender: MPESA
+received: 2026-12-13T12:58:00Z
+body: SLH1B2C3D8 Confirmed. Ksh50.00 paid to SAMPLE KIOSK. on 13/12/26 at 1:00 PM.
+expect.result: PARSED
+expect.rule: buygoods.v1
+expect.type: BUY_GOODS
+expect.direction: OUT
+expect.reference: SLH1B2C3D8
+expect.amount: 50.00
+expect.occurredAt: 2026-12-13T13:00:00+03:00
+expect.merchantName: SAMPLE KIOSK
+expect.confidence: MEDIUM
+---
+id: zero-amount-rejected
+sender: MPESA
+received: 2026-12-13T12:58:00Z
+body: SLH1B2C3D9 Confirmed. Ksh0.00 paid to SAMPLE KIOSK. on 13/12/26 at 1:00 PM.New M-PESA balance is Ksh10.00.
+expect.result: UNRECOGNIZED
+---
+id: unknown-format-kept-not-dropped
+sender: MPESA
+received: 2026-12-13T12:58:00Z
+body: SLJ1B2C3D4 Confirmed. A brand new kind of M-PESA event involving Ksh10.00 happened.
+expect.result: UNRECOGNIZED
+---
+id: promo-from-mpesa-sender
+sender: MPESA
+received: 2026-12-13T12:58:00Z
+body: Dear customer, dial *334# to enjoy great M-PESA offers this month.
+expect.result: NOT_MPESA
+---
+id: lookalike-sender-rejected
+sender: MPESA-PROMO
+received: 2026-12-13T12:58:00Z
+body: SLK1B2C3D4 Confirmed.You have received Ksh1,500.00 from JOHN KAMAU 0712000111 on 13/12/26 at 3:58 PM New M-PESA balance is Ksh3,200.50.
+expect.result: NOT_MPESA
+---
+id: other-sender
+sender: FRIEND
+received: 2026-12-13T12:58:00Z
+body: Lunch at 1? Ksh500 each.
+expect.result: NOT_MPESA
