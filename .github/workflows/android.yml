@@ -28,10 +28,23 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Unit tests (all modules)
-        run: ./gradlew test --console=plain
+        run: |
+          set -o pipefail
+          ./gradlew test --console=plain 2>&1 | tee ../gradle-test.log
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug --console=plain
+        run: |
+          set -o pipefail
+          ./gradlew assembleDebug --console=plain 2>&1 | tee ../gradle-build.log
+
+      # Surfaces the real error text as annotations so failures are readable without log access.
+      - name: Report failures
+        if: failure()
+        working-directory: .
+        run: |
+          cat gradle-*.log 2>/dev/null | grep -E "^e: |FAILED|AssertionError|What went wrong|error:|Execution failed|> " | head -60 | while IFS= read -r line; do
+            echo "::error::$(echo "$line" | cut -c1-900)"
+          done
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
