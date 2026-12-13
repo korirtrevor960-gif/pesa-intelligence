@@ -1,17 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!--
-      No permissions are declared in Phase 1.
-      RECEIVE_SMS arrives in Phase 2 together with the permission rationale screen.
-      allowBackup is off: financial data must not leak into cloud/ADB auto-backups.
-    -->
+    <!-- Required: receive new M-Pesa SMS. The app is NOT the default SMS app. -->
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <!-- Optional: only requested if you tap "Import existing M-Pesa messages". -->
+    <uses-permission android:name="android.permission.READ_SMS" />
+    <!-- Webhook delivery and optional backend sync. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+
+    <!--
+      allowBackup is off: financial data must not leak into cloud/ADB auto-backups.
+      Cleartext is permitted at the OS level only so a local-development webhook can use http://;
+      the app itself rejects http:// unless you explicitly enable it for a localhost/private address
+      (see UrlPolicy), and rejects every remote http:// URL.
+    -->
     <application
+        android:name=".PesaApplication"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
         android:theme="@style/Theme.Pesa">
 
         <activity
@@ -22,6 +34,15 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".sms.SmsReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
     </application>
 
 </manifest>

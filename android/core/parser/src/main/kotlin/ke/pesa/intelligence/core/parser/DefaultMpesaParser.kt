@@ -73,11 +73,6 @@ class DefaultMpesaParser : MpesaParser {
         return ParseResult.Parsed(tx, confidence, rule.id)
     }
 
-    private fun isMpesaSender(sender: String): Boolean {
-        val s = sender.trim().replace("-", "").uppercase()
-        return s == "MPESA"
-    }
-
     private fun MatchResult.named(name: String): String? =
         try {
             (groups as MatchNamedGroupCollection)[name]?.value?.trim()?.ifEmpty { null }
@@ -112,6 +107,9 @@ class DefaultMpesaParser : MpesaParser {
     }
 
     companion object {
+        /** Cheap sender check used by the SMS receiver to ignore everything that is not M-Pesa. */
+        fun isMpesaSender(sender: String): Boolean = sender.trim().replace("-", "").uppercase() == "MPESA"
+
         /** Bump when rules change so stored messages can be re-parsed. */
         const val VERSION = "2026.12.1"
 
