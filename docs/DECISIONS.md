@@ -11,3 +11,11 @@
 | 7 | Parser interface in `core/parser`, models in `core/model` | Keeps parsing pure Kotlin so it is unit-testable on the JVM without an emulator. |
 | 8 | Money stored as integer cents | No floating point in any financial calculation. |
 | 9 | Sideloaded APK distribution only | Google Play restricts SMS permissions to default SMS handlers and a few exceptions. |
+
+
+## Deviations from the original plan (honest list)
+- No separate `counterparties`, `merchants` or `categories` tables: they are derived from transactions or built in.
+- OkHttp is used directly instead of Retrofit.
+- `usesCleartextTraffic` is true so a local-network backend can be tested; the app's own URL policy still enforces HTTPS elsewhere.
+- Category rules are device-local; they are not synced (deleting a synced rule could not be represented cleanly yet).
+- Database is at version 2 (adds server version columns for sync). Migration 1 to 2 has not been run on a real device by me.

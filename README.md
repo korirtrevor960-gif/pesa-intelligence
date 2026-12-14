@@ -1,35 +1,21 @@
-# M-Pesa Finance Intelligence
+# Pesa Intelligence
 
-Offline-first, privacy-conscious Kenyan personal finance app that reads M-Pesa SMS notifications, stores everything locally, optionally forwards selected transaction data to webhooks you configure, and optionally syncs with a backend you host yourself.
+Offline-first Android app that reads your M-Pesa SMS messages, builds a clean ledger, shows spending analytics, budgets and savings goals, and can forward each transaction to your own webhook. Optional self-hosted backend for sync and encrypted backups.
 
-**Status: Phase 2a (SMS parser) done; Phase 2b (receiver and permissions) next.**
+## Get the app
+1. Open the repository's **Actions** tab, open the latest green **Android** run, download `pesa-intelligence-debug-apk`, unzip and install the APK on your phone.
+2. Android 13+: for sideloaded apps open App info, three-dot menu, **Allow restricted settings**, then allow SMS in Settings inside the app.
+3. A signed release APK needs your own keystore: see `docs/WINDOWS_SETUP.md` and the manual **Signed release APK** workflow.
 
-| Phase | Scope | State |
-|---|---|---|
-| 1 | Repo, Android shell (5 tabs), core money/time/model types, backend skeleton, CI | Done; CI green |
-| 2 | SMS receiver, permissions, parser + fixtures | Parser, dedup and fixtures done (2a); receiver, permission screen and storage next (2b) |
-| 3 | Room database, dashboard, ledger, categories, analytics | Not started |
-| 4 | Webhook forwarding engine | Not started |
-| 5 | Backend API, auth, sync | Not started |
-| 6 | Budgets, goals, recurring, exports | Not started |
-| 7 | Hardening, release APK, docs | Not started |
+## What is in the repo
+`android/` app and pure-Kotlin core modules (parser, ledger, analytics, webhook engine), `backend/` FastAPI server, `fixtures/sms/` parser fixtures, `docs/`.
 
-## Layout
+## Status (honest)
+| Area | State |
+|---|---|
+| Parser, ledger, analytics, webhook engine | Unit tested (CI). Fixtures are **synthetic**, not real Safaricom messages |
+| Android app screens, SMS receiver, sync, backup, export | Compile in CI. **Never run on a device by me**: please test on your phone |
+| Backend | pytest suite passes in CI; Docker stack not run by me |
+| Known parser gaps | No rules yet for refunds, standalone charges, Lipa na M-PESA wording, "other"; agent-deposit wording unverified. These are stored as "not understood", never dropped |
 
-```
-android/    Kotlin + Jetpack Compose app (Gradle modules: app, core/common, core/model, core/parser)
-backend/    FastAPI service
-fixtures/   Synthetic SMS fixtures shared by tests
-docs/       Architecture, decisions, Windows setup
-```
-
-## Getting started
-
-See [docs/WINDOWS_SETUP.md](docs/WINDOWS_SETUP.md). Design and roadmap: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
-
-## Principles
-
-- Local-first: the app works without internet or a backend.
-- Integer-cents money, never floating point.
-- No M-Pesa PINs, no ads, no analytics SDKs, no hidden SMS transmission.
-- Raw SMS text is never forwarded unless you explicitly opt in per endpoint.
+Docs: `docs/ARCHITECTURE.md`, `PARSER.md`, `DEPLOY.md`, `BACKUP_AND_RESTORE.md`, `SECURITY.md`, `DECISIONS.md`, `WINDOWS_SETUP.md`.
