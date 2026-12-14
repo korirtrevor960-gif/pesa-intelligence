@@ -67,6 +67,15 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE updatedAt > :since ORDER BY updatedAt LIMIT :limit")
     suspend fun changedSince(since: Long, limit: Int): List<TransactionEntity>
 
+    @Query("SELECT * FROM transactions WHERE fingerprint = :fp LIMIT 1")
+    suspend fun byFingerprint(fp: String): TransactionEntity?
+
+    @Query("UPDATE transactions SET serverVersion = :version WHERE id = :id")
+    suspend fun setServerVersion(id: String, version: Int)
+
+    @Query("UPDATE transactions SET categoryId = :categoryId, note = :note, deleted = :deleted, serverVersion = :version, updatedAt = :updatedAt WHERE id = :id")
+    suspend fun applyServer(id: String, categoryId: String?, note: String?, deleted: Boolean, version: Int, updatedAt: Long)
+
     @Query("UPDATE transactions SET categoryId = :categoryId, updatedAt = :now WHERE id = :id")
     suspend fun setCategory(id: String, categoryId: String?, now: Long)
 
@@ -109,6 +118,9 @@ interface BudgetDao {
     @Query("SELECT * FROM budgets")
     suspend fun all(): List<BudgetEntity>
 
+    @Query("UPDATE budgets SET serverVersion = :version WHERE id = :id")
+    suspend fun setServerVersion(id: String, version: Int)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(budget: BudgetEntity)
 
@@ -126,6 +138,12 @@ interface GoalDao {
 
     @Query("SELECT * FROM savings_goals")
     suspend fun all(): List<GoalEntity>
+
+    @Query("UPDATE savings_goals SET serverVersion = :version WHERE id = :id")
+    suspend fun setServerVersion(id: String, version: Int)
+
+    @Query("DELETE FROM goal_contributions WHERE goalId = :goalId")
+    suspend fun deleteContributionsFor(goalId: String)
 
     @Query("SELECT * FROM goal_contributions ORDER BY at")
     fun observeContributions(): Flow<List<ContributionEntity>>

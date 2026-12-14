@@ -203,6 +203,9 @@ fun SettingsScreen(vm: AppViewModel) {
             }
         }
 
+        item { BackendCard(vm) { message = it } }
+        item { DataCard(vm) { message = it } }
+
         item {
             SectionCard {
                 SectionTitle("Privacy and security")

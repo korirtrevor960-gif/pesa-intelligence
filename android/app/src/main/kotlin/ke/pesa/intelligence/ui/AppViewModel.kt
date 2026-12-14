@@ -221,6 +221,7 @@ class AppViewModel(private val c: AppContainer) : ViewModel() {
             BudgetEntity(
                 id = existing?.id ?: UUID.randomUUID().toString(), categoryId = categoryId, period = period.name,
                 limitCents = limit.cents, archived = false, createdAt = existing?.createdAt ?: now, updatedAt = now,
+                serverVersion = existing?.serverVersion ?: 0,
             ),
         )
     }

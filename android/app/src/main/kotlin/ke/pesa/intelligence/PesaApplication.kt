@@ -10,6 +10,8 @@ import ke.pesa.intelligence.forwarding.OkHttpSender
 import ke.pesa.intelligence.forwarding.Scheduler
 import ke.pesa.intelligence.forwarding.WebhookRepository
 import ke.pesa.intelligence.security.SecretBox
+import ke.pesa.intelligence.backup.BackupService
+import ke.pesa.intelligence.sync.SyncService
 import ke.pesa.intelligence.sms.SmsHistoryImporter
 import ke.pesa.intelligence.sms.SmsIngestor
 import kotlinx.coroutines.CoroutineScope
@@ -25,6 +27,8 @@ class AppContainer(private val context: Context) {
     val webhooks by lazy { WebhookRepository(db, secretBox) }
     val ingestor by lazy { SmsIngestor(db, parser, webhooks, settings) }
     val historyImporter by lazy { SmsHistoryImporter(context, ingestor) }
+    val backup by lazy { BackupService(db) }
+    val sync by lazy { SyncService(db, settings, android.os.Build.MODEL ?: "Android phone") }
     val sender = OkHttpSender()
     val delivery by lazy {
         DeliveryService(db, webhooks, sender, { settings.deviceId }, { delay -> Scheduler.deliverAfter(context, delay) })

@@ -12,7 +12,7 @@ import androidx.room.migration.Migration
         GoalEntity::class, ContributionEntity::class, RecurringConfirmationEntity::class, AccountEntity::class,
         SnapshotEntity::class, WebhookEntity::class, OutboxEntity::class, DeliveryLogEntity::class, SyncRecordEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -34,7 +34,15 @@ abstract class AppDatabase : RoomDatabase() {
          * Add one Migration per schema bump and NEVER use destructive fallback: user financial
          * data must survive app updates.
          */
-        val MIGRATIONS: Array<Migration> = emptyArray()
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+                for (table in listOf("transactions", "budgets", "savings_goals")) {
+                    db.execSQL("ALTER TABLE $table ADD COLUMN serverVersion INTEGER NOT NULL DEFAULT 0")
+                }
+            }
+        }
+
+        val MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)
 
         fun build(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "pesa.db")

@@ -1,5 +1,6 @@
 package ke.pesa.intelligence.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -63,6 +64,8 @@ data class TransactionEntity(
     val deleted: Boolean = false,
     val createdAt: Long,
     val updatedAt: Long,
+    /** Version the backend last confirmed for this row; 0 when never synced. */
+    @ColumnInfo(defaultValue = "0") val serverVersion: Int = 0,
 )
 
 @Entity(tableName = "category_rules")
@@ -84,6 +87,7 @@ data class BudgetEntity(
     val archived: Boolean = false,
     val createdAt: Long,
     val updatedAt: Long,
+    @ColumnInfo(defaultValue = "0") val serverVersion: Int = 0,
 )
 
 @Entity(tableName = "savings_goals")
@@ -96,6 +100,7 @@ data class GoalEntity(
     val archived: Boolean = false,
     val createdAt: Long,
     val updatedAt: Long,
+    @ColumnInfo(defaultValue = "0") val serverVersion: Int = 0,
 )
 
 @Entity(tableName = "goal_contributions", indices = [Index("goalId")])

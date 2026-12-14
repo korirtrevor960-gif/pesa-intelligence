@@ -63,3 +63,20 @@ class DeliveryWorker(context: Context, params: WorkerParameters) : CoroutineWork
         return Result.success()
     }
 }
+
+class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        val c = (applicationContext as PesaApplication).container
+        if (!c.settings.syncEnabled || !c.sync.signedIn) return Result.success()
+        return try { c.sync.sync(); Result.success() } catch (e: ke.pesa.intelligence.sync.SyncException) { Result.retry() }
+    }
+}
+
+object SyncScheduler {
+    fun apply(context: Context, enabled: Boolean) {
+        val wm = WorkManager.getInstance(context)
+        if (!enabled) { wm.cancelUniqueWork("backend-sync"); return }
+        val c = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+        wm.enqueueUniquePeriodicWork("backend-sync", ExistingPeriodicWorkPolicy.UPDATE, PeriodicWorkRequestBuilder<SyncWorker>(6, TimeUnit.HOURS).setConstraints(c).build())
+    }
+}
