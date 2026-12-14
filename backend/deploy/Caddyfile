@@ -1,0 +1,8 @@
+# Automatic HTTPS (Let's Encrypt). Set PESA_DOMAIN in .env to a domain pointing at this server.
+{$PESA_DOMAIN} {
+	encode gzip
+	request_body {
+		max_size 25MB
+	}
+	reverse_proxy api:8000
+}

@@ -14,6 +14,8 @@ def test_production_accepts_strong_secret() -> None:
     assert settings.environment == "production"
 
 
-def test_development_does_not_require_secret() -> None:
-    settings = Settings(environment="development", _env_file=None)
-    assert settings.secret_key == ""
+def test_development_generates_a_secret_when_missing() -> None:
+    a = Settings(environment="development", _env_file=None)
+    b = Settings(environment="development", _env_file=None)
+    assert len(a.secret_key) >= 32
+    assert a.secret_key != b.secret_key

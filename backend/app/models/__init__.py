@@ -1,1 +1,14 @@
-# ORM models are introduced in Phase 5. Import them here so Alembic autogenerate sees them.
+from app.models.entities import (  # noqa: F401
+    AuditLog,
+    BackupRow,
+    BudgetRow,
+    CategoryRuleRow,
+    Device,
+    GoalRow,
+    RefreshToken,
+    TransactionRow,
+    User,
+    WebhookDelivery,
+    WebhookEndpoint,
+    now_ms,
+)
