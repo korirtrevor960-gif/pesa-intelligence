@@ -13,6 +13,7 @@ import ke.pesa.intelligence.security.SecretBox
 import ke.pesa.intelligence.backup.BackupService
 import ke.pesa.intelligence.sync.SyncService
 import ke.pesa.intelligence.sms.SmsHistoryImporter
+import ke.pesa.intelligence.sms.SmsCatchUp
 import ke.pesa.intelligence.sms.SmsIngestor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +28,7 @@ class AppContainer(private val context: Context) {
     val webhooks by lazy { WebhookRepository(db, secretBox) }
     val ingestor by lazy { SmsIngestor(db, parser, webhooks, settings) }
     val historyImporter by lazy { SmsHistoryImporter(context, ingestor) }
+    val catchUp by lazy { SmsCatchUp(context, historyImporter, ingestor, settings) }
     val backup by lazy { BackupService(db) }
     val sync by lazy { SyncService(db, settings, android.os.Build.MODEL ?: "Android phone") }
     val sender = OkHttpSender()

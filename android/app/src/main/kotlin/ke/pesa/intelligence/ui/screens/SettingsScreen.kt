@@ -127,6 +127,27 @@ fun SettingsScreen(vm: AppViewModel) {
                 LabelValue("Understood", (counts["PARSED"] ?: 0).toString())
                 LabelValue("Not understood (kept for review)", (counts["UNPARSED"] ?: 0).toString())
                 LabelValue("Duplicates ignored", (counts["DUPLICATE"] ?: 0).toString())
+                Muted("Automatic check-up")
+                if (canRead) {
+                    val last = container.settings.lastCatchUpAt
+                    Text(
+                        if (last == 0L) "Runs when you open the app and every few hours. It finds M-Pesa messages the phone received while the app was not running."
+                        else "Last check: ${formatDayTime(last)}. Found ${container.settings.lastCatchUpAdded} missed message(s).",
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    OutlinedButton(onClick = {
+                        scope.launch {
+                            val n = container.catchUp.run()
+                            tick++
+                            message = if (n == null) "The check could not run." else if (n == 0) "Up to date: no missed messages." else "Found and added $n missed message(s)."
+                        }
+                    }) { Text("Check now") }
+                } else {
+                    Text("Turn this on so the app can find M-Pesa messages it missed, which keeps your balance and totals accurate. It only reads messages from MPESA.", style = MaterialTheme.typography.bodyMedium)
+                    Button(onClick = { readLauncher.launch(Manifest.permission.READ_SMS) }) { Text("Turn on automatic check-up") }
+                }
+                Muted("To avoid missing messages, allow the app to run in the background: open battery settings and set Pesa Intelligence to Unrestricted or Not optimised.")
+                OutlinedButton(onClick = { context.startActivity(Intent(AndroidSettings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }) { Text("Open battery settings") }
             }
         }
 

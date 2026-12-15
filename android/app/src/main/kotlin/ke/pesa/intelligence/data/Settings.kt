@@ -15,6 +15,14 @@ class Settings(context: Context, private val box: SecretBox) {
         get() = prefs.getBoolean("app_lock", false)
         set(v) { prefs.edit().putBoolean("app_lock", v).apply() }
 
+    var lastCatchUpAt: Long
+        get() = prefs.getLong("catchup_at", 0L)
+        set(v) { prefs.edit().putLong("catchup_at", v).apply() }
+
+    var lastCatchUpAdded: Int
+        get() = prefs.getInt("catchup_added", 0)
+        set(v) { prefs.edit().putInt("catchup_added", v).apply() }
+
     var backendUrl: String
         get() = prefs.getString("backend_url", "") ?: ""
         set(v) { prefs.edit().putString("backend_url", v.trim()).apply() }

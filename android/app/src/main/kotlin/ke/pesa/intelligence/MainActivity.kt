@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import ke.pesa.intelligence.ui.PesaApp
 import ke.pesa.intelligence.ui.theme.PesaTheme
 
@@ -48,6 +49,13 @@ class MainActivity : ComponentActivity() {
                 if (locked) LockScreen(onUnlocked = { locked = false }) else PesaApp()
             }
         }
+    }
+
+    /** Every time the app opens, look for M-Pesa messages the live receiver may have missed. */
+    override fun onStart() {
+        super.onStart()
+        val app = application as PesaApplication
+        app.scope.launch { app.container.catchUp.run() }
     }
 
     /** Relock whenever the app leaves the screen. Receiving SMS in the background is unaffected. */

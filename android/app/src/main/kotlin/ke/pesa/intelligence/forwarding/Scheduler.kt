@@ -45,6 +45,10 @@ object Scheduler {
             "sms-process-periodic", ExistingPeriodicWorkPolicy.KEEP,
             PeriodicWorkRequestBuilder<ProcessSmsWorker>(6, TimeUnit.HOURS).build(),
         )
+        wm.enqueueUniquePeriodicWork(
+            "sms-catchup-periodic", ExistingPeriodicWorkPolicy.KEEP,
+            PeriodicWorkRequestBuilder<CatchUpWorker>(6, TimeUnit.HOURS).build(),
+        )
     }
 }
 
@@ -78,5 +82,12 @@ object SyncScheduler {
         if (!enabled) { wm.cancelUniqueWork("backend-sync"); return }
         val c = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
         wm.enqueueUniquePeriodicWork("backend-sync", ExistingPeriodicWorkPolicy.UPDATE, PeriodicWorkRequestBuilder<SyncWorker>(6, TimeUnit.HOURS).setConstraints(c).build())
+    }
+}
+
+class CatchUpWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
+    override suspend fun doWork(): Result {
+        (applicationContext as PesaApplication).container.catchUp.run()
+        return Result.success()
     }
 }

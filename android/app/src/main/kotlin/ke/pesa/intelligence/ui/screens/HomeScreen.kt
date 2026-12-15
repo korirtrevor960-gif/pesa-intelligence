@@ -109,6 +109,10 @@ fun HomeScreen(vm: AppViewModel, onOpenSettings: () -> Unit) {
             }
         }
         item {
+            val last = (androidx.compose.ui.platform.LocalContext.current.applicationContext as ke.pesa.intelligence.PesaApplication).container.settings.lastCatchUpAt
+            Muted(if (last == 0L) "Automatic check-up: not run yet. Turn it on in Settings." else "Messages checked: " + ke.pesa.intelligence.ui.components.formatDayTime(last), Modifier.padding(horizontal = 4.dp))
+        }
+        item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 StatTile("Received this month", d.month.received.format(), Positive, Modifier.weight(1f))
                 StatTile("Spent this month", d.month.expenditure.format(), Negative, Modifier.weight(1f))
