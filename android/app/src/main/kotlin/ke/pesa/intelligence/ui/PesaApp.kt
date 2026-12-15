@@ -20,10 +20,19 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.unit.dp
 import ke.pesa.intelligence.R
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import ke.pesa.intelligence.PesaApplication
+import ke.pesa.intelligence.ui.screens.AboutScreen
 import ke.pesa.intelligence.ui.screens.AnalyticsScreen
 import ke.pesa.intelligence.ui.screens.BudgetsScreen
 import ke.pesa.intelligence.ui.screens.HomeScreen
@@ -53,8 +62,22 @@ fun PesaApp() {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
 
+    val onAbout = currentDestination?.route == "about"
+    val title = if (onAbout) "About" else Destination.entries.firstOrNull { it.route == currentDestination?.route }?.let { stringResource(it.label) } ?: ""
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            Row(
+                Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 20.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                if (onAbout) TextButton(onClick = { navController.popBackStack() }) { Text("Back") }
+                else TextButton(onClick = { navController.navigate("about") { launchSingleTop = true } }) { Text("About") }
+            }
+        },
         bottomBar = {
             NavigationBar {
                 Destination.entries.forEach { destination ->
@@ -85,6 +108,7 @@ fun PesaApp() {
             composable(Destination.Analytics.route) { AnalyticsScreen(vm) }
             composable(Destination.Budgets.route) { BudgetsScreen(vm) }
             composable(Destination.Settings.route) { SettingsScreen(vm) }
+            composable("about") { AboutScreen() }
         }
     }
 }

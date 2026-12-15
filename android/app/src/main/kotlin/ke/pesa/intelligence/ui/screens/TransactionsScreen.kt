@@ -47,7 +47,10 @@ import ke.pesa.intelligence.core.model.TxSource
 import ke.pesa.intelligence.core.model.TxType
 import ke.pesa.intelligence.data.db.SmsRecordEntity
 import ke.pesa.intelligence.ui.AppViewModel
+import ke.pesa.intelligence.ui.components.Avatar
 import ke.pesa.intelligence.ui.components.Badge
+import ke.pesa.intelligence.ui.components.categoryColor
+import ke.pesa.intelligence.core.common.NairobiTime
 import ke.pesa.intelligence.ui.components.EmptyState
 import ke.pesa.intelligence.ui.components.LabelValue
 import ke.pesa.intelligence.ui.components.Muted
@@ -67,9 +70,10 @@ fun TransactionRow(tx: StoredTransaction, reversed: Boolean, onClick: () -> Unit
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        Avatar(titleOf(tx), categoryColor(tx.categoryId))
         Column(Modifier.weight(1f)) {
-            Text(titleOf(tx), style = MaterialTheme.typography.bodyLarge, maxLines = 1)
-            Muted("${humanize(tx.type.name)} · ${formatDay(tx.occurredAt)}${if (tx.timeEstimated) " (time unknown)" else ""} · ${Categories.nameOf(tx.categoryId)}")
+            Text(titleOf(tx), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1)
+            Muted("${humanize(tx.type.name)} · ${Categories.nameOf(tx.categoryId)}${if (tx.timeEstimated) " · time unknown" else ""}")
             if (reversed) Muted("Reversed: not counted in totals")
         }
         val sign = when (tx.direction) { Direction.IN -> "+"; Direction.OUT -> "-"; Direction.NEUTRAL -> "" }
@@ -103,6 +107,8 @@ fun TransactionsScreen(vm: AppViewModel) {
         }
     }
 
+    val grouped = remember(filtered) { filtered.groupBy { NairobiTime.toLocal(it.occurredAt).toLocalDate() } }
+
     LazyColumn(contentPadding = ScreenPadding, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -127,8 +133,18 @@ fun TransactionsScreen(vm: AppViewModel) {
         } else if (filtered.isEmpty()) {
             item { EmptyState("Nothing matches", "Try a different search or clear the filters.") }
         }
-        items(filtered, key = { it.id }) { tx ->
-            TransactionRow(tx, reversed = tx.id in d.neutralised, onClick = { selectedId = tx.id })
+        val today = d.today
+        grouped.forEach { (date, list) ->
+            item(key = "day-$date") {
+                Text(
+                    when (date) { today -> "Today"; today.minusDays(1) -> "Yesterday"; else -> date.format(java.time.format.DateTimeFormatter.ofPattern("EEE, d MMM yyyy", java.util.Locale.US)) },
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(top = 12.dp, bottom = 2.dp),
+                )
+            }
+            items(list, key = { it.id }) { tx ->
+                TransactionRow(tx, reversed = tx.id in d.neutralised, onClick = { selectedId = tx.id })
+            }
         }
     }
 

@@ -20,6 +20,11 @@ import ke.pesa.intelligence.core.analytics.InsightLevel
 import ke.pesa.intelligence.core.ledger.BalanceBasis
 import ke.pesa.intelligence.ui.AppViewModel
 import ke.pesa.intelligence.ui.components.Badge
+import ke.pesa.intelligence.ui.components.StatTile
+import ke.pesa.intelligence.ui.theme.HeroBrush
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
 import ke.pesa.intelligence.ui.components.BarGroup
 import ke.pesa.intelligence.ui.components.EmptyState
 import ke.pesa.intelligence.ui.components.GroupedBarChart
@@ -61,36 +66,57 @@ fun HomeScreen(vm: AppViewModel, onOpenSettings: () -> Unit) {
 
     LazyColumn(contentPadding = ScreenPadding, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
-            SectionCard {
-                val b = d.balance
+            Column(Modifier.padding(horizontal = 4.dp)) {
+                Text("Habari", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                Muted(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM", java.util.Locale.US).format(d.today))
+            }
+        }
+        item {
+            val b = d.balance
+            Column(
+                Modifier.fillMaxWidth().background(HeroBrush, RoundedCornerShape(28.dp)).padding(22.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 if (b == null) {
-                    Muted("Balance")
-                    Text("Not available", style = MaterialTheme.typography.headlineSmall)
+                    Text("Balance", color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.labelLarge)
+                    Text("Not available", color = Color.White, style = MaterialTheme.typography.headlineSmall)
                 } else {
-                    val confirmed = b.confirmed
-                    Muted(if (b.basis == BalanceBasis.CONFIRMED_LATEST) "M-Pesa balance (from your latest SMS)" else "Estimated M-Pesa balance")
-                    Text(b.estimated.format(), fontSize = 34.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        if (b.basis == BalanceBasis.CONFIRMED_LATEST) "M-Pesa balance" else "Estimated M-Pesa balance",
+                        color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.labelLarge,
+                    )
+                    Text(b.estimated.format(), color = Color.White, fontSize = 38.sp, fontWeight = FontWeight.Bold)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         when (b.basis) {
-                            BalanceBasis.CONFIRMED_LATEST -> Badge("Confirmed by M-Pesa", Positive)
+                            BalanceBasis.CONFIRMED_LATEST -> Badge("Confirmed by M-Pesa", Color.White)
                             BalanceBasis.RECONSTRUCTED_FROM_ANCHOR -> Badge("Estimated after last SMS balance", Warning)
                             BalanceBasis.RECONSTRUCTED_FROM_OPENING -> Badge("Estimated: no SMS balance seen", Warning)
                         }
-                        if (b.gaps.isNotEmpty()) Badge("${b.gaps.size} gap(s)", Negative)
+                        if (b.gaps.isNotEmpty()) Badge("${b.gaps.size} gap(s)", Color(0xFFFFB4B4))
                     }
-                    if (confirmed != null && b.basis != BalanceBasis.CONFIRMED_LATEST) Muted("Last confirmed by M-Pesa: ${confirmed.format()}")
+                    val confirmed = b.confirmed
+                    if (confirmed != null && b.basis != BalanceBasis.CONFIRMED_LATEST) {
+                        Text("Last confirmed by M-Pesa: ${confirmed.format()}", color = Color.White.copy(alpha = 0.75f), style = MaterialTheme.typography.bodySmall)
+                    }
                     if (b.gaps.isNotEmpty()) {
-                        Muted("Some balances reported by M-Pesa do not match the transactions in between, so messages may be missing from this phone. The estimate may be off.")
+                        Text(
+                            "Some balances reported by M-Pesa do not match the transactions in between, so messages may be missing from this phone. The estimate may be off.",
+                            color = Color.White.copy(alpha = 0.75f), style = MaterialTheme.typography.bodySmall,
+                        )
                     }
                 }
-                d.fulizaOutstanding?.let { LabelValue("Fuliza outstanding (estimated)", it.format()) }
+                d.fulizaOutstanding?.let { Text("Fuliza outstanding (estimated): ${it.format()}", color = Color.White.copy(alpha = 0.85f), style = MaterialTheme.typography.bodySmall) }
+            }
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                StatTile("Received this month", d.month.received.format(), Positive, Modifier.weight(1f))
+                StatTile("Spent this month", d.month.expenditure.format(), Negative, Modifier.weight(1f))
             }
         }
         item {
             SectionCard {
-                SectionTitle("This month")
-                LabelValue("Money received", d.month.received.format(), Positive)
-                LabelValue("Spending", d.month.expenditure.format(), Negative)
+                SectionTitle("This month in detail")
                 LabelValue("Fees paid", d.month.fees.format())
                 LabelValue("Net cash flow", d.month.netCashFlow.format(), if (d.month.netCashFlow.isNegative) Negative else Positive)
                 Muted("Your own movements (withdrawals, Fuliza, reversals) are not counted as income or spending.")

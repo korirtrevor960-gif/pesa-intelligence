@@ -1,5 +1,7 @@
 package ke.pesa.intelligence.ui.components
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ke.pesa.intelligence.core.common.NairobiTime
+import ke.pesa.intelligence.core.model.Categories
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -43,7 +46,8 @@ fun humanize(name: String): String = name.lowercase().replace('_', ' ').replaceF
 fun SectionCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Card(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
@@ -85,3 +89,28 @@ fun Badge(text: String, color: Color) {
 }
 
 val ScreenPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+
+fun categoryColor(categoryId: String?): Color {
+    val i = Categories.ALL.indexOfFirst { it.id == categoryId }.coerceAtLeast(0)
+    return CategoryPalette[i % CategoryPalette.size]
+}
+
+/** Round initial badge, tinted by category. */
+@Composable
+fun Avatar(text: String, color: Color, modifier: Modifier = Modifier) {
+    Box(modifier.size(42.dp).background(color.copy(alpha = 0.18f), CircleShape), contentAlignment = Alignment.Center) {
+        Text(text.trim().take(1).uppercase().ifEmpty { "?" }, color = color, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+/** Small tinted tile for a headline number (income, spending). */
+@Composable
+fun StatTile(label: String, value: String, color: Color, modifier: Modifier = Modifier) {
+    Column(
+        modifier.background(color.copy(alpha = 0.10f), RoundedCornerShape(18.dp)).padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = color)
+        Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+    }
+}
