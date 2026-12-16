@@ -13,7 +13,7 @@ import java.time.Instant
 /**
  * Receives incoming SMS (needs only RECEIVE_SMS; the app is not the default SMS app).
  * Only messages from the M-Pesa sender are kept: the raw message is saved straight away and
- * parsing/forwarding continue in WorkManager so Android's background limits are respected.
+ * it is parsed immediately; only webhook delivery continues in WorkManager.
  */
 class SmsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -33,7 +33,18 @@ class SmsReceiver : BroadcastReceiver() {
                     val at = Instant.ofEpochMilli(pieces.first().timestampMillis)
                     if (app.container.ingestor.store(sender, body, at) > 0) stored = true
                 }
-                if (stored) Scheduler.processNow(app)
+                if (stored) {
+                    // Parse right now, while Android is keeping this process alive for the broadcast, so the
+                    // transaction and balance update immediately instead of waiting for a background job
+                    // that Android may delay for hours. Only webhook delivery (network) goes to WorkManager.
+                    val queued = try {
+                        app.container.ingestor.processPending()
+                    } catch (e: Exception) {
+                        Scheduler.processNow(app) // the raw message is already saved; retry in the background
+                        0
+                    }
+                    if (queued > 0) Scheduler.deliverNow(app)
+                }
             } finally {
                 pending.finish()
             }
